@@ -62,18 +62,19 @@ jobs:
           APK="OpenTrafic-${VERSION}-unsigned.apk"
           cp android-app/build-fdroid/OpenTrafic-unsigned.apk "$APK"
           SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          export SHA
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
-          NOTES=$(python3 -c "import json;print(json.load(open('site/public/version.json')).get('notes',''))")
-          cat > RELEASE_NOTES.md <<EOF
-          # OpenTrafic ${VERSION}
+          # Heredoc entre guillemets : aucun accent grave n'est exécuté.
+          cat > RELEASE_NOTES.md <<'EOF'
+          # OpenTrafic @VERSION@
 
-          Version ${VC} (versionCode ${VC}), Android 7.0 ou plus.
+          Version @VERSION@ (versionCode @VC@), Android 7.0 ou plus.
 
           ## Nouveautés
 
-          ${NOTES}
+          @NOTES@
 
           ## Téléchargement
 
@@ -81,17 +82,33 @@ jobs:
           - **APK non signé ci-joint** : compilation de ce commit avec le script F-Droid
             (`android-app/build-fdroid.sh`). Il ne s'installe pas tel quel : il sert à
             vérifier le code source et à la soumission F-Droid, qui signe lui-même l'APK.
-          - **Code source** : archive automatique GitHub de l'étiquette \`v${VERSION}\`.
+          - **Code source** : archive automatique GitHub de l'étiquette `v@VERSION@`.
 
-          - SHA-256 de l'APK non signé : \`${SHA}\`
+          - SHA-256 de l'APK non signé : `@SHA@`
 
           ## Vérifier
 
-          - Code source : https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}
+          - Code source : https://github.com/@REPO@/tree/@REF@
           - Site : https://opentrafic-apk-sejnqq.freebuff.site/
-          - Licence : GPL-3.0-or-later (voir \`LICENSE\`).
+          - Licence : GPL-3.0-or-later (voir `LICENSE`).
           EOF
-          sed -i 's/^          //' RELEASE_NOTES.md
+          python3 - <<'PY'
+          import json, os
+          notes = json.load(open('site/public/version.json')).get('notes', '')
+          txt = open('RELEASE_NOTES.md', encoding='utf-8').read()
+          repl = {
+              '@VERSION@': os.environ['VERSION'],
+              '@VC@': os.environ['VC'],
+              '@NOTES@': notes,
+              '@SHA@': os.environ['SHA'],
+              '@REPO@': os.environ['GITHUB_REPOSITORY'],
+              '@REF@': os.environ['GITHUB_REF_NAME'],
+          }
+          for k, v in repl.items():
+              txt = txt.replace(k, v)
+          open('RELEASE_NOTES.md', 'w', encoding='utf-8').write(txt)
+          print(txt)
+          PY
 
       - name: Publier la release GitHub
         env:
