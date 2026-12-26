@@ -1,0 +1,112 @@
+name: Release
+
+# Crée (ou met à jour) la release GitHub de la version en cours :
+# - à chaque poussée sur main (une modification poussée) ;
+# - quand une étiquette v* est poussée ;
+# - à la demande (onglet Actions).
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Lire la version
+        id: ver
+        run: |
+          MAN=android-app/app/src/main/AndroidManifest.xml
+          VC=$(grep -o 'android:versionCode="[0-9]*"' "$MAN" | grep -o '[0-9]*')
+          VN=$(grep -o 'android:versionName="[^"]*"' "$MAN" | sed 's/.*="//; s/"//')
+          echo "code=$VC" >> "$GITHUB_OUTPUT"
+          echo "name=$VN" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VN" >> "$GITHUB_OUTPUT"
+          echo "Version $VN (code $VC)"
+
+      - name: Installer le SDK Android
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          echo "SDK Android prêt : $ANDROID_HOME"
+
+      - name: Compiler l'APK (non signé, comme pour F-Droid)
+        run: bash android-app/build-fdroid.sh
+
+      - name: Rassembler l'APK et les notes
+        id: pack
+        env:
+          VERSION: ${{ steps.ver.outputs.name }}
+          VC: ${{ steps.ver.outputs.code }}
+        run: |
+          APK="OpenTrafic-${VERSION}-unsigned.apk"
+          cp android-app/build-fdroid/OpenTrafic-unsigned.apk "$APK"
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+          NOTES=$(python3 -c "import json;print(json.load(open('site/public/version.json')).get('notes',''))")
+          cat > RELEASE_NOTES.md <<EOF
+          # OpenTrafic ${VERSION}
+
+          Version ${VC} (versionCode ${VC}), Android 7.0 ou plus.
+
+          ## Nouveautés
+
+          ${NOTES}
+
+          ## Téléchargement
+
+          - **APK signé (installation directe)** : https://opentrafic-apk-sejnqq.freebuff.site/
+          - **APK non signé ci-joint** : compilation de ce commit avec le script F-Droid
+            (`android-app/build-fdroid.sh`). Il ne s'installe pas tel quel : il sert à
+            vérifier le code source et à la soumission F-Droid, qui signe lui-même l'APK.
+          - **Code source** : archive automatique GitHub de l'étiquette \`v${VERSION}\`.
+
+          - SHA-256 de l'APK non signé : \`${SHA}\`
+
+          ## Vérifier
+
+          - Code source : https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}
+          - Site : https://opentrafic-apk-sejnqq.freebuff.site/
+          - Licence : GPL-3.0-or-later (voir \`LICENSE\`).
+          EOF
+          sed -i 's/^          //' RELEASE_NOTES.md
+
+      - name: Publier la release GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.name }}
+          APK: ${{ steps.pack.outputs.apk }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "OpenTrafic $VERSION" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "$TAG" "$APK" \
+              --title "OpenTrafic $VERSION" \
+              --notes-file RELEASE_NOTES.md \
+              --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json url,isDraft,tagName,assets
