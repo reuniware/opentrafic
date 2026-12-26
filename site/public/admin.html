@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>OpenTrafic — Administration</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">OpenTrafic <span>Administration</span></a>
+  <div id="headActions" class="hidden">
+    <span id="lastUpdate">—</span>
+    <button id="pauseBtn" title="Suspendre le rafraîchissement">Pause</button>
+    <button id="logoutBtn">Déconnexion</button>
+  </div>
+</header>
+
+<main>
+  <section id="setupView" class="card view hidden">
+    <h2>Première configuration</h2>
+    <p>Aucune clé administrateur n'est encore définie. Choisissez une clé de 8 caractères minimum. Elle vous sera demandée pour vous connecter. Toute personne qui possède cette clé peut voir les données de l'administration.</p>
+    <label>Nouvelle clé administrateur
+      <input id="setupKey" type="password" autocomplete="new-password" placeholder="8 caractères minimum">
+    </label>
+    <label>Confirmez la clé
+      <input id="setupKey2" type="password" autocomplete="new-password">
+    </label>
+    <button id="setupBtn" class="primary">Créer la clé et se connecter</button>
+    <p id="setupMsg" class="msg"></p>
+  </section>
+
+  <section id="loginView" class="card narrow view hidden">
+    <h2>Connexion administrateur</h2>
+    <p>Entrez la clé administrateur pour accéder aux signalements, aux sessions et aux appareils.</p>
+    <label>Clé administrateur
+      <input id="loginKey" type="password" autocomplete="current-password">
+    </label>
+    <button id="loginBtn" class="primary">Se connecter</button>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <section id="dashView" class="view hidden">
+    <div id="stats" class="stats"></div>
+
+    <div class="card mapCard">
+      <div class="mapHead">
+        <b>Carte temps réel</b>
+        <span class="legend">
+          <i class="dot live"></i>Session live
+          <i class="dot past"></i>Dernière position (session terminée)
+          <i class="pinLegend"></i>Signalements actifs
+        </span>
+        <button id="fitBtn" title="Recentrer la carte">Recentrer</button>
+      </div>
+      <div id="adminMap"></div>
+    </div>
+
+    <div class="card">
+      <div class="srvHead">
+        <b>État des serveurs</b>
+        <span id="srvTime" class="srvTime">—</span>
+        <button id="srvBtn" title="Revérifier maintenant">Revérifier</button>
+      </div>
+      <div id="srvList" class="srvList"></div>
+    </div>
+
+    <div class="card">
+      <div class="srvHead">
+        <b>Base de données</b>
+        <span id="dbTime" class="srvTime">—</span>
+        <button id="dbBtn" title="Revérifier maintenant">Revérifier</button>
+      </div>
+      <div id="dbState"></div>
+      <div id="dbBar" class="dbBar"><span id="dbBarFill"></span></div>
+      <div id="dbGrid" class="detailGrid"></div>
+      <div id="resetRow" class="dangerRow">
+        <div class="dangerTxt"><b>Réinitialiser toutes les données</b><span>Efface signalements, sessions, traces de position, appareils et radars. La clé administrateur est conservée.</span></div>
+        <button id="resetBtn" class="dangerBtn">Réinitialiser…</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="srvHead">
+        <b>Radars (data.gouv.fr)</b>
+        <span id="radarsTime" class="srvTime">—</span>
+        <button id="radarsBtn" title="Télécharger la liste officielle des radars fixes depuis data.gouv.fr">Télécharger depuis data.gouv.fr</button>
+      </div>
+      <div id="radarsState"></div>
+      <div id="radarsGrid" class="detailGrid"></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="reports" class="active">Signalements <span id="countReports"></span></button>
+      <button data-tab="sessions">Sessions <span id="countSessions"></span></button>
+      <button data-tab="devices">Appareils <span id="countDevices"></span></button>
+    </div>
+
+    <div id="tab-reports" class="tabPanel">
+      <div id="reportsTable" class="tableWrap"></div>
+    </div>
+    <div id="tab-sessions" class="tabPanel hidden">
+      <div id="sessionsTable" class="tableWrap"></div>
+      <div id="sessionDetail" class="card hidden"></div>
+    </div>
+    <div id="tab-devices" class="tabPanel hidden">
+      <div id="devicesTable" class="tableWrap"></div>
+    </div>
+
+    <p class="footNote">Données mises à jour toutes les 10 secondes. Les signalements restent actifs 2 heures. Les sessions sont « live » si elles ont donné signe de vie il y a moins de 90 secondes. Les traces de position sont conservées 24 heures.</p>
+  </section>
+</main>
+
+<script src="vendor/leaflet.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+android-app/build/
+android-app/build-fdroid/
+android-app/dist/
+android-app/keys/
+*.apk
+*.idsig

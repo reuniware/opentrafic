@@ -1,0 +1,6 @@
+{
+  "versionCode": 45,
+  "versionName": "1.44",
+  "apkUrl": "https://opentrafic-apk-sejnqq.freebuff.site/OpenTrafic-1.44.apk",
+  "notes": "Flèche de position améliorée : elle tourne par le plus court chemin, reste pile au centre quand la carte est orientée cap en haut, ne tremble plus à l'arrêt et suit mieux le cap à faible vitesse."
+}

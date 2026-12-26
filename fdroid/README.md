@@ -1,0 +1,53 @@
+# Soumission F-Droid — étapes restantes
+
+F-Droid n'accepte que des applis dont le code source est public. Le dépôt
+public n'existe pas encore : je ne peux pas créer de compte ni de dépôt à
+votre place. Voici ce qui reste à faire, dans l'ordre.
+
+## 1. Créer le dépôt public
+
+1. Créez un dépôt vide (GitHub, GitLab ou Codeberg), (fait : `https://github.com/reuniware/opentrafic`).
+2. Générez l'arborescence propre à publier :
+
+   ```
+   bash tools/export-fdroid.sh /tmp/opentrafic
+   ```
+
+   Le dossier contient le code de l'appli, le site, la licence, le README et
+   `fdroid/`. Il exclut `waze_*`, `tools/` (JDK, SDK), `shots/`, la clé de
+   signature, l'APK signé et `site/site-id.txt`.
+3. Vérifiez que rien de privé ne s'y trouve, puis poussez :
+
+   ```
+   cd /tmp/opentrafic
+   git init && git add . && git commit -m "OpenTrafic 1.30"
+   git remote add origin https://github.com/reuniware/opentrafic.git
+   git push -u origin main
+   ```
+
+4. Le dépôt est `https://github.com/reuniware/opentrafic`.
+5. Notez le hash du commit (`git rev-parse HEAD`) et mettez-le dans
+   `commit:` de la fiche.
+
+## 2. Demander l'inclusion
+
+- **Voie recommandée** : demande de fusion sur
+  https://gitlab.com/fdroid/fdroiddata avec le fichier
+  `fdroid/metadata/com.reuniware.opentrafic.yml` placé dans `metadata/`.
+- **Voie simple** : ouvrir une « issue » sur https://gitlab.com/fdroid/rfp/-/issues
+  et coller le contenu de `fdroid/RFP.md`.
+
+Il faut un compte GitLab (gratuit pour les deux voies). La revue prend
+généralement plusieurs semaines.
+
+## 3. Points connus, à expliquer dans la demande
+
+- Anti-features déclarées : `TetheredNet` (serveur OpenTrafic à URL fixe) et
+  `Tracking` (position envoyée par défaut).
+- La mise à jour intégrée de l'APK du site est désactivée dans la compilation
+  F-Droid (`build-fdroid.sh` → `assets/fdroid-build.txt` →
+  `MainActivity.isFdroidBuild()`).
+- F-Droid signe l'APK avec sa clé : l'utilisateur d'un APK du site devra
+  désinstaller l'appli avant d'installer la version F-Droid (et inversement).
+- Les tuiles `tile.openstreetmap.org` sont soumises à la politique d'usage
+  OSM ; si F-Droid le demande, on peut prévoir un autre fournisseur de tuiles.

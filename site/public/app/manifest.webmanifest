@@ -1,0 +1,19 @@
+{
+  "name": "OpenTrafic",
+  "short_name": "OpenTrafic",
+  "description": "Signalements routiers collaboratifs : police, accidents, dangers, bouchons, travaux. Carte OpenStreetMap.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14203a",
+  "theme_color": "#1e6bff",
+  "icons": [
+    { "src": "pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

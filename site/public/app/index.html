@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e6bff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OpenTrafic">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="pwa/icon-180.png">
+<link rel="icon" type="image/png" href="pwa/icon-192.png">
+<title>OpenTrafic</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="map"></div>
+<div id="attrib">© contributeurs OpenStreetMap</div>
+
+<div id="topbar">
+  <div id="searchRow">
+    <input id="search" type="search" placeholder="Où va-t-on ?" autocomplete="off" enterkeyhint="search">
+    <button id="searchBtn" aria-label="Rechercher">🔍</button>
+  </div>
+  <ul id="suggestions" class="hidden"></ul>
+  <div id="statusRow">
+    <span id="gpsStatus">Recherche GPS…</span>
+    <button id="soundBtn" class="roundBtn" title="Son complet : guidage vocal et alertes" aria-label="Mode de son">🔊</button>
+    <button id="radarBtn" class="roundBtn" title="Masquer les radars" aria-label="Masquer les radars">📷</button>
+    <span id="appVersion" title="Version d'OpenTrafic">v1.44</span>
+    <button id="posBtn" class="roundBtn" title="Placer ma position à la main (sans GPS)" aria-label="Position manuelle">📍</button>
+    <button id="relayBtn" class="roundBtn" title="Relais entre téléphones (Bluetooth)" aria-label="Relais entre téléphones">🔗</button>
+    <button id="followBtn" class="roundBtn" title="Suivre ma position" aria-label="Suivre ma position">◎</button>
+  </div>
+  <span id="netStatus" class="hidden">Hors ligne — signalements gardés localement</span>
+</div>
+
+<div id="navPanel" class="hidden">
+  <div id="navIcon">⬆</div>
+  <div class="navText">
+    <div id="navInstruction">…</div>
+    <div id="navMeta">…</div>
+  </div>
+  <button id="routesBtn" class="navIconBtn" title="Itinéraires" aria-label="Itinéraires">🔀</button>
+  <button id="newsBtn" class="navIconBtn hidden" title="Infos trajet" aria-label="Infos trajet">📰<span id="newsDot" class="hidden"></span></button>
+  <div id="navSpeed" class="hidden"><b id="navSpeedVal">0</b><span>km/h</span></div>
+  <button id="stopNav" aria-label="Arrêter la navigation">✕</button>
+</div>
+
+<div id="altBanner" class="hidden" role="button"></div>
+
+<div id="radarAlert" class="hidden" role="alert"></div>
+
+<div id="toast" class="hidden"></div>
+
+<div id="reportBar">
+  <button class="reportBtn" data-type="police">👮<span>Police</span></button>
+  <button class="reportBtn" data-type="accident">💥<span>Accident</span></button>
+  <button class="reportBtn" data-type="danger">⚠️<span>Danger</span></button>
+  <button class="reportBtn" data-type="bouchon">🚗<span>Bouchon</span></button>
+  <button class="reportBtn" data-type="travaux">🚧<span>Travaux</span></button>
+  <button id="listBtn" class="roundBtn" aria-label="Signalements">📋<span id="reportCount">0</span></button>
+  <button id="msgBtn" class="roundBtn" aria-label="Messages à proximité">💬<span id="msgCount">0</span></button>
+</div>
+
+<div id="sheet" class="hidden">
+  <div class="sheetHead">
+    <b>Signalements</b>
+    <button id="cancelPending" class="hidden">Annuler les envois en attente</button>
+    <button id="clearAll">Tout effacer</button>
+    <button id="closeSheet" aria-label="Fermer">✕</button>
+  </div>
+  <ul id="reportList"></ul>
+</div>
+
+<div id="routeSheet" class="hidden">
+  <div class="sheetHead">
+    <b>Itinéraires</b>
+    <span id="routeInfo" class="newsCities"></span>
+    <button id="closeRoute" aria-label="Fermer">✕</button>
+  </div>
+  <div id="routeCriteria">
+    <button type="button" data-c="fast">⏱ Rapide</button>
+    <button type="button" data-c="short">📏 Court</button>
+    <button type="button" data-c="eco">🌿 Éco</button>
+  </div>
+  <ul id="routeList"></ul>
+</div>
+
+<div id="chatSheet" class="hidden">
+  <div class="sheetHead">
+    <b>Messages à proximité</b>
+    <span class="newsCities">15 km · 24 h</span>
+    <button id="closeChat" aria-label="Fermer">✕</button>
+  </div>
+  <ul id="chatList"></ul>
+  <div class="chatForm">
+    <input id="chatInput" type="text" maxlength="160" placeholder="Écrire aux utilisateurs proches…" autocomplete="off" enterkeyhint="send" aria-label="Votre message">
+    <button id="chatSend">Envoyer</button>
+  </div>
+</div>
+
+<div id="newsSheet" class="hidden">
+  <div class="sheetHead">
+    <b>Infos trajet</b>
+    <span id="newsCities" class="newsCities"></span>
+    <button id="closeNews" aria-label="Fermer">✕</button>
+  </div>
+  <ul id="newsList"></ul>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

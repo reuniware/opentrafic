@@ -1,0 +1,36 @@
+# Fiche fdroiddata (gitlab.com/fdroid/fdroiddata, fichier metadata/com.reuniware.opentrafic.yml)
+# À adapter avant la demande : SourceCode, IssueTracker, Repo et commit.
+# Voir fdroid/README.md.
+
+Categories:
+  - Navigation
+License: GPL-3.0-or-later
+AuthorName: OpenTrafic
+WebSite: https://opentrafic-apk-sejnqq.freebuff.site/
+SourceCode: https://github.com/reuniware/opentrafic
+IssueTracker: https://github.com/reuniware/opentrafic/issues
+
+AutoName: OpenTrafic
+
+RepoType: git
+Repo: https://github.com/reuniware/opentrafic.git
+
+Builds:
+  - versionName: '1.44'
+    versionCode: 45
+    commit: [sha-du-commit]
+    subdir: android-app
+    prebuild:
+      - sdkmanager "platforms;android-34" "build-tools;34.0.0"
+    build:
+      - bash build-fdroid.sh
+    output: build-fdroid/OpenTrafic-unsigned.apk
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags
+CurrentVersion: 1.44
+CurrentVersionCode: 45
+
+AntiFeatures:
+  - TetheredNet
+  - Tracking
