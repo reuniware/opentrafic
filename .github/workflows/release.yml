@@ -4,6 +4,9 @@ name: Release
 # - à chaque poussée sur main (une modification poussée) ;
 # - quand une étiquette v* est poussée ;
 # - à la demande (onglet Actions).
+# Si les secrets KEYSTORE_BASE64 et KEYSTORE_PASSWORD existent, l'APK est signé
+# avec la clé d'OpenTrafic (même clé que l'APK du site). Sinon, l'APK joint est
+# celui de la compilation F-Droid, non signé.
 on:
   push:
     branches: [ main ]
@@ -53,14 +56,47 @@ jobs:
       - name: Compiler l'APK (non signé, comme pour F-Droid)
         run: bash android-app/build-fdroid.sh
 
+      - name: Signer l'APK (si les secrets de signature existent)
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "signed=0" >> "$GITHUB_OUTPUT"
+            echo "Pas de secrets de signature : l'APK joint restera non signé."
+            exit 0
+          fi
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          [ -x "$BT/apksigner" ] || BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          KS="$RUNNER_TEMP/opentrafic.p12"
+          (umask 077; echo "$KEYSTORE_BASE64" | base64 -d > "$KS")
+          ALIAS="${KEYSTORE_ALIAS:-opentrafic}"
+          "$BT/apksigner" sign --ks "$KS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$ALIAS" \
+            --out android-app/build-fdroid/OpenTrafic-signed.apk \
+            android-app/build-fdroid/OpenTrafic-unsigned.apk
+          "$BT/apksigner" verify --print-certs android-app/build-fdroid/OpenTrafic-signed.apk \
+            | grep -E "Signer #1 certificate (DN|SHA-256)"
+          rm -f "$KS"
+          echo "signed=1" >> "$GITHUB_OUTPUT"
+
       - name: Rassembler l'APK et les notes
         id: pack
         env:
           VERSION: ${{ steps.ver.outputs.name }}
           VC: ${{ steps.ver.outputs.code }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
-          APK="OpenTrafic-${VERSION}-unsigned.apk"
-          cp android-app/build-fdroid/OpenTrafic-unsigned.apk "$APK"
+          if [ "$SIGNED" = "1" ]; then
+            APK="OpenTrafic-${VERSION}.apk"
+            cp android-app/build-fdroid/OpenTrafic-signed.apk "$APK"
+          else
+            APK="OpenTrafic-${VERSION}-unsigned.apk"
+            cp android-app/build-fdroid/OpenTrafic-unsigned.apk "$APK"
+          fi
           SHA=$(sha256sum "$APK" | cut -d' ' -f1)
           export SHA
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
@@ -78,28 +114,34 @@ jobs:
 
           ## Téléchargement
 
-          - **APK signé (installation directe)** : https://opentrafic-apk-sejnqq.freebuff.site/
-          - **APK non signé ci-joint** : compilation de ce commit avec le script F-Droid
-            (`android-app/build-fdroid.sh`). Il ne s'installe pas tel quel : il sert à
-            vérifier le code source et à la soumission F-Droid, qui signe lui-même l'APK.
+          @APKLINE@
+          - **Site officiel** : https://opentrafic-apk-sejnqq.freebuff.site/
           - **Code source** : archive automatique GitHub de l'étiquette `v@VERSION@`.
 
-          - SHA-256 de l'APK non signé : `@SHA@`
+          - SHA-256 de l'APK joint : `@SHA@`
 
           ## Vérifier
 
           - Code source : https://github.com/@REPO@/tree/@REF@
-          - Site : https://opentrafic-apk-sejnqq.freebuff.site/
           - Licence : GPL-3.0-or-later (voir `LICENSE`).
           EOF
           python3 - <<'PY'
           import json, os
           notes = json.load(open('site/public/version.json')).get('notes', '')
+          if os.environ['SIGNED'] == '1':
+              apkline = ("- **APK ci-joint** : signé avec la clé d'OpenTrafic (la même que "
+                         "l'APK du site). Installation directe sur Android 7.0 ou plus.")
+          else:
+              apkline = ("- **APK non signé ci-joint** : compilation de ce commit avec le script "
+                         "F-Droid (`android-app/build-fdroid.sh`). Il ne s'installe pas tel quel : "
+                         "il sert à vérifier le code source et à la soumission F-Droid, qui signe "
+                         "lui-même l'APK. Pour installer l'appli, utilisez le site officiel.")
           txt = open('RELEASE_NOTES.md', encoding='utf-8').read()
           repl = {
               '@VERSION@': os.environ['VERSION'],
               '@VC@': os.environ['VC'],
               '@NOTES@': notes,
+              '@APKLINE@': apkline,
               '@SHA@': os.environ['SHA'],
               '@REPO@': os.environ['GITHUB_REPOSITORY'],
               '@REF@': os.environ['GITHUB_REF_NAME'],
@@ -116,9 +158,13 @@ jobs:
           TAG: ${{ steps.ver.outputs.tag }}
           VERSION: ${{ steps.ver.outputs.name }}
           APK: ${{ steps.pack.outputs.apk }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
+            if [ "$SIGNED" = "1" ]; then
+              gh release delete-asset "$TAG" "OpenTrafic-${VERSION}-unsigned.apk" -y >/dev/null 2>&1 || true
+            fi
             gh release edit "$TAG" --title "OpenTrafic $VERSION" --notes-file RELEASE_NOTES.md
           else
             gh release create "$TAG" "$APK" \
