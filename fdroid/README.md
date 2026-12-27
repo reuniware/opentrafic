@@ -27,8 +27,10 @@ Voici l'historique des étapes, dans l'ordre.
    ```
 
 4. Le dépôt est `https://github.com/reuniware/opentrafic`.
-5. Le hash du commit de la version (fait : `14a57c68ae891e2f683bdc07aef5eb6d65bff59a`
-   pour la 1.44, étiquette `v1.44`) est dans `commit:` de la fiche.
+5. La version 1.44 (code 45) est portée par l'étiquette `v1.44` sur GitHub
+   (`refs/tags/v1.44` = `17950cb4…`, étiquette annotée) qui pointe sur le commit
+   `14a57c68ae891e2f683bdc07aef5eb6d65bff59a`. Ce hash complet est dans
+   `commit:` de la fiche (fdroiddata exige le hash, pas le nom de l'étiquette).
 6. Les métadonnées Fastlane (textes en-US et fr-FR, captures, icône, changelog)
    sont dans `fastlane/metadata/android/` du dépôt public.
 
@@ -37,6 +39,8 @@ Voici l'historique des étapes, dans l'ordre.
 - **Voie recommandée** : demande de fusion sur
   https://gitlab.com/fdroid/fdroiddata avec le fichier
   `fdroid/metadata/com.reuniware.opentrafic.yml` placé dans `metadata/`.
+  Contenu prêt à coller (titre, description, cases à cocher) :
+  `fdroid/MR-fdroiddata.md`.
 - **Voie simple** : ouvrir une « issue » sur https://gitlab.com/fdroid/rfp/-/issues
   et coller le contenu de `fdroid/RFP.md`.
 

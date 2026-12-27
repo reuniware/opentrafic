@@ -1,6 +1,7 @@
-# Fiche fdroiddata (gitlab.com/fdroid/fdroiddata, fichier metadata/com.reuniware.opentrafic.yml)
-# À adapter avant la demande : SourceCode, IssueTracker, Repo et commit.
-# Voir fdroid/README.md.
+# Fiche fdroiddata prête à déposer :
+#   fichier metadata/com.reuniware.opentrafic.yml
+#   dans une demande de fusion sur https://gitlab.com/fdroid/fdroiddata
+# (ou à joindre à une « issue » sur https://gitlab.com/fdroid/rfp/-/issues)
 
 Categories:
   - Navigation
@@ -11,6 +12,26 @@ SourceCode: https://github.com/reuniware/opentrafic
 IssueTracker: https://github.com/reuniware/opentrafic/issues
 
 AutoName: OpenTrafic
+Summary: Trafic routier, radars et itinéraires en France
+Description: |-
+  OpenTrafic donne l'état du trafic routier en France, sur une carte
+  OpenStreetMap, sans compte, sans publicité et sans traceur.
+
+  - Radars fixes : liste officielle data.gouv.fr (ministère de l'Intérieur).
+  - Signalements des conducteurs : ralentissement, accident, obstacle,
+    contrôle, route fermée, travaux.
+  - Vitesse réelle partagée entre téléphones et capteurs routiers de l'État
+    (Bison Futé / DIR) pour voir où le trafic ralentit.
+  - Itinéraires et alternatives (OSRM), temps de trajet estimé, heure
+    d'arrivée, météo prévue (pluie, neige, orages, brouillard).
+  - Guidage vocal, mode tunnel, relais Bluetooth entre téléphones sans réseau,
+    messages aux utilisateurs proches.
+
+  L'application Android est une page locale embarquée (WebView) : aucune page
+  distante n'est chargée au démarrage. Elle envoie au serveur OpenTrafic la
+  position, la vitesse et les signalements pour partager le trafic en temps
+  réel. Le serveur est libre et auto-hébergeable (site/worker.js,
+  tools/selfhost/server.mjs).
 
 RepoType: git
 Repo: https://github.com/reuniware/opentrafic.git
@@ -18,6 +39,11 @@ Repo: https://github.com/reuniware/opentrafic.git
 Builds:
   - versionName: '1.44'
     versionCode: 45
+    # Version 1.44, étiquette v1.44 sur GitHub (git ls-remote :
+    # refs/tags/v1.44 = 17950cb4bafe05a890ab317629e6af6caf14bd6a, qui pointe sur
+    # ce commit 14a57c68ae891e2f683bdc07aef5eb6d65bff59a).
+    # Le modèle de demande de fusion fdroiddata exige le hash complet ici
+    # (« The commit field should be the full hash. Please don't use tag or branch »).
     commit: 14a57c68ae891e2f683bdc07aef5eb6d65bff59a
     subdir: android-app
     prebuild:
@@ -28,7 +54,7 @@ Builds:
 
 AutoUpdateMode: None
 UpdateCheckMode: Tags
-CurrentVersion: 1.44
+CurrentVersion: '1.44'
 CurrentVersionCode: 45
 
 AntiFeatures:
