@@ -1,0 +1,1 @@
+Position arrow improved: it turns the shortest way, stays right in the centre when the map is heading-up, no longer shakes when stopped, and follows the heading better at low speed.

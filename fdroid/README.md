@@ -1,8 +1,9 @@
 # Soumission F-Droid — étapes restantes
 
 F-Droid n'accepte que des applis dont le code source est public. Le dépôt
-public n'existe pas encore : je ne peux pas créer de compte ni de dépôt à
-votre place. Voici ce qui reste à faire, dans l'ordre.
+public est `https://github.com/reuniware/opentrafic` (fait). La demande d'inclusion
+est ouverte : https://gitlab.com/fdroid/rfp/-/issues/5140 (demande n° 5140).
+Voici l'historique des étapes, dans l'ordre.
 
 ## 1. Créer le dépôt public
 
@@ -26,8 +27,10 @@ votre place. Voici ce qui reste à faire, dans l'ordre.
    ```
 
 4. Le dépôt est `https://github.com/reuniware/opentrafic`.
-5. Notez le hash du commit (`git rev-parse HEAD`) et mettez-le dans
-   `commit:` de la fiche.
+5. Le hash du commit de la version (fait : `14a57c68ae891e2f683bdc07aef5eb6d65bff59a`
+   pour la 1.44, étiquette `v1.44`) est dans `commit:` de la fiche.
+6. Les métadonnées Fastlane (textes en-US et fr-FR, captures, icône, changelog)
+   sont dans `fastlane/metadata/android/` du dépôt public.
 
 ## 2. Demander l'inclusion
 

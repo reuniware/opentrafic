@@ -1,0 +1,9 @@
+OpenTrafic shows road traffic in France on an OpenStreetMap map, with no account, no ads and no tracker.
+
+- Fixed speed cameras: official data.gouv.fr list (French Ministry of the Interior).
+- Driver reports: slow traffic, accident, hazard, police check, closed road, roadworks.
+- Real speed shared between phones and French road sensors (Bison Futé / DIR) to show where traffic slows down.
+- Routes and alternatives (OSRM), estimated travel time, arrival time, forecast weather (rain, snow, storms, fog).
+- Voice guidance, tunnel mode, Bluetooth relay between phones without network, messages to nearby users.
+
+The Android app is an embedded local page (WebView): no remote page is loaded at start. It sends your position, speed and reports to the OpenTrafic server to share live traffic. The server is free and self-hostable (site/worker.js, tools/selfhost/server.mjs).

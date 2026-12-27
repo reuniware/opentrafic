@@ -1,0 +1,9 @@
+OpenTrafic donne l'état du trafic routier en France, sur une carte OpenStreetMap, sans compte, sans publicité et sans traceur.
+
+- Radars fixes : liste officielle data.gouv.fr (ministère de l'Intérieur).
+- Signalements des conducteurs : ralentissement, accident, obstacle, contrôle, route fermée, travaux.
+- Vitesse réelle partagée entre téléphones et capteurs routiers de l'État (Bison Futé / DIR) pour voir où le trafic ralentit.
+- Itinéraires et alternatives (OSRM), temps de trajet estimé, heure d'arrivée, météo prévue (pluie, neige, orages, brouillard).
+- Guidage vocal, mode tunnel, relais Bluetooth entre téléphones sans réseau, messages aux utilisateurs proches.
+
+L'application Android est une page locale embarquée (WebView) : aucune page distante n'est chargée au démarrage. Elle envoie au serveur OpenTrafic la position, la vitesse et les signalements pour partager le trafic en temps réel. Le serveur est libre et auto-hébergeable (site/worker.js, tools/selfhost/server.mjs).
